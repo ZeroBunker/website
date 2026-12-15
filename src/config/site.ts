@@ -118,9 +118,9 @@ export const site: SiteConfig = {
   },
 
   openSource: {
-    serverRepoUrl: null, // PLACEHOLDER
-    desktopRepoUrl: null, // PLACEHOLDER
-    license: null, // PLACEHOLDER, e.g. "AGPL-3.0"
+    serverRepoUrl: "https://github.com/ZeroBunker/backend",
+    desktopRepoUrl: "https://github.com/ZeroBunker/ZeroBunkerApp",
+    license: "AGPL-3.0",
   },
 
   downloads: {
