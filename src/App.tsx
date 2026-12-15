@@ -4,7 +4,7 @@ import { fetchMarket, summarize, type Market as MarketData } from "./lib/market"
 import { eur } from "./lib/format";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
-import { HowItWorks, ZeroKnowledge, Transparency, Faq, BecomeProvider, OpenSource } from "./components/Sections";
+import { HowItWorks, Roles, ZeroKnowledge, Transparency, Faq, BecomeProvider, OpenSource } from "./components/Sections";
 import { Market } from "./components/Market";
 import { LegalPage } from "./components/LegalPage";
 import { termsDoc } from "./terms";
@@ -41,6 +41,8 @@ export function App({ lang, page, initialMarket, year }: AppProps) {
     const s = market.providers ? summarize(market.providers) : null;
     const pl = market.platform;
     return {
+      listState: market.providers === null ? "unavailable" : market.providers.length === 0 ? "empty" : "list",
+      license: site.openSource.license,
       from: s
         ? {
             archive: eur(s.minArchive, lang),
@@ -50,12 +52,12 @@ export function App({ lang, page, initialMarket, year }: AppProps) {
         : null,
       providerCount: s?.count ?? 0,
       countryCount: s?.countries.length ?? 0,
-      maxProviders: pl.maxProviders,
-      min: eur(pl.minChargeCents, lang, { forceDecimals: true }),
+      maxProviders: pl?.maxProviders ?? null,
+      min: pl ? eur(pl.minChargeCents, lang, { forceDecimals: true }) : null,
       zero: eur(0, lang),
-      bitcoinEnabled: pl.bitcoinEnabled,
-      quoteMinutes: pl.bitcoinQuoteMinutes,
-      confirmations: pl.bitcoinConfirmations,
+      bitcoinEnabled: pl?.bitcoinEnabled ?? null,
+      quoteMinutes: pl?.bitcoinQuoteMinutes ?? null,
+      confirmations: pl?.bitcoinConfirmations ?? null,
     };
   }, [market, lang]);
 
@@ -73,6 +75,7 @@ export function App({ lang, page, initialMarket, year }: AppProps) {
         ) : (
           <>
             <Hero t={t} p={p} />
+            <Roles t={t} p={p} />
             <HowItWorks t={t} p={p} />
             <ZeroKnowledge t={t} />
             <Market t={t} p={p} lang={lang} market={market} />

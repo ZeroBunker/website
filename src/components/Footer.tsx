@@ -4,7 +4,12 @@ import { site } from "../config/site";
 
 export function Footer({ t, lang, page, year }: { t: Content; lang: Lang; page: Page; year: number }) {
   const f = t.footer;
-  const { company } = site;
+  const { company, openSource: os } = site;
+  const repos = [
+    { href: os.serverRepoUrl, label: f.repoServer },
+    { href: os.desktopRepoUrl, label: f.repoDesktop },
+    { href: os.websiteRepoUrl, label: f.repoWebsite },
+  ].filter((r): r is { href: string; label: string } => !!r.href);
   const companyLines = [company.legalName, company.address, company.registration].filter((x): x is string => !!x);
 
   return (
@@ -25,6 +30,21 @@ export function Footer({ t, lang, page, year }: { t: Content; lang: Lang; page: 
               {companyLines.map((l) => (
                 <p key={l}>{l}</p>
               ))}
+            </div>
+          )}
+          {repos.length > 0 && (
+            <div>
+              <h2 className="site-footer__h">{f.openSource}</h2>
+              <ul className="site-footer__list">
+                {repos.map((r) => (
+                  <li key={r.href}>
+                    <a href={r.href} rel="noopener">
+                      {r.label}
+                    </a>
+                  </li>
+                ))}
+                {os.license && <li>{f.license(os.license)}</li>}
+              </ul>
             </div>
           )}
           {company.email && (

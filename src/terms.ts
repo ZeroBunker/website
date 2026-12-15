@@ -25,6 +25,21 @@ export interface LegalDoc {
 
 const todo = (lang: Lang, what: string) => (lang === "en" ? `[to be completed: ${what}]` : `[de completat: ${what}]`);
 
+/** Where the source code lives, from src/config/site.ts (repositories and licence). */
+function sourceSentence(lang: Lang): string {
+  const o = site.openSource;
+  const ro = lang === "ro";
+  const parts = [
+    o.serverRepoUrl ? `${o.serverRepoUrl} (${ro ? "serverul" : "server"})` : null,
+    o.desktopRepoUrl ? `${o.desktopRepoUrl} (${ro ? "aplicația desktop" : "desktop app"})` : null,
+  ].filter(Boolean);
+  const where = parts.length ? parts.join(ro ? " și " : " and ") : todo(lang, ro ? "adresa depozitelor de cod" : "repository addresses");
+  const lic = o.license ?? todo(lang, ro ? "licența" : "licence");
+  return ro
+    ? `Software-ul platformei este open source, sub licența ${lic}; codul sursă este public: ${where}.`
+    : `The platform’s software is open source, under the ${lic} licence; the source code is public: ${where}.`;
+}
+
 function facts(lang: Lang) {
   const c = site.company;
   const t = site.terms;
@@ -38,6 +53,7 @@ function facts(lang: Lang) {
     notice: t.discontinuationNotice?.[lang] ?? todo(lang, ro ? "perioada de preaviz" : "notice period"),
     law: t.governingLaw?.[lang] ?? todo(lang, ro ? "legea aplicabilă" : "governing law"),
     courts: t.jurisdiction?.[lang] ?? todo(lang, ro ? "instanțele competente" : "competent courts"),
+    source: sourceSentence(lang),
   };
 }
 
@@ -71,6 +87,7 @@ function ro(p: P): LegalDoc {
             ],
           },
           "Platforma nu primește, nu ține și nu mută banii tăi, nu ia comision, nu deține casete și nu scrie sau citește date pe bandă. Nu poate recupera singură o arhivă și nu face rambursări.",
+          f.source,
           "Fiecare furnizor ales păstrează o copie completă a seifului: pune la dispoziție spațiul temporar, primește plățile, scrie copia pe bandă LTO, o păstrează, face recuperările și, dacă e cazul, rambursările.",
         ],
       },
@@ -292,6 +309,7 @@ function en(p: P): LegalDoc {
             ],
           },
           "The platform does not receive, hold or move your money, takes no fee, holds no tapes and does not write or read data on tape. It cannot restore an archive on its own and does not make refunds.",
+          f.source,
           "Each chosen provider keeps a full copy of the vault: it provides the temporary space, receives payments, writes the copy to LTO tape, keeps it, performs restores and, where due, refunds.",
         ],
       },

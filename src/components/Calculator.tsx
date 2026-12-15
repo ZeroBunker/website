@@ -169,7 +169,7 @@ export function Calculator({ t, p, lang, platform, providers }: Props) {
                 <div>
                   <dt>
                     {c.archiveLine(sizeLabel)}
-                    {minApplied && <span className="bill__min"> · {c.minApplied(p.min)}</span>}
+                    {minApplied && p.min && <span className="bill__min"> · {c.minApplied(p.min)}</span>}
                   </dt>
                   <dd>{money(q.archive)}</dd>
                 </div>

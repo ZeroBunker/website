@@ -54,6 +54,7 @@ export function Header({ lang, page, t }: { lang: Lang; page: Page; t: Content }
   // On the terms page the section links point back to the home page.
   const anchor = (id: string) => (page === "home" ? `#${id}` : `${PATHS[lang]}#${id}`);
   const links = [
+    { id: t.ids.roles, label: t.nav.roles },
     { id: t.ids.how, label: t.nav.how },
     { id: t.ids.providers, label: t.nav.providers },
     { id: t.ids.become, label: t.nav.become },

@@ -3,6 +3,7 @@ import type { Content, Lang, P } from "../content";
 import { priceKey, type Market as MarketData, type Provider } from "../lib/market";
 import { bytes, countryName, eur, monthYear } from "../lib/format";
 import { Calculator } from "./Calculator";
+import { ArrowIcon } from "../icons";
 
 type Sort = "price" | "name" | "country";
 const COLLAPSED = 8;
@@ -18,6 +19,8 @@ interface Props {
 export function Market({ t, p, lang, market }: Props) {
   const m = t.market;
   const list = market.providers;
+  // The calculator needs both the live list and the platform limits; it is never fed guessed values.
+  const hasCalc = !!(list && list.length > 0 && market.platform);
 
   return (
     <section id={t.ids.providers} className="section" aria-labelledby="market-title">
@@ -33,8 +36,15 @@ export function Market({ t, p, lang, market }: Props) {
             <p>{m.unavailable}</p>
           </div>
         ) : list.length === 0 ? (
-          <div className="market-empty" role="note">
+          <div className="market-empty market-empty--directory" role="note">
+            <h3>{m.emptyTitle}</h3>
             <p>{m.empty}</p>
+            <p>
+              <a className="textlink" href={`#${t.ids.become}`}>
+                {m.emptyCta}
+                <ArrowIcon size={14} />
+              </a>
+            </p>
           </div>
         ) : (
           <>
@@ -43,13 +53,13 @@ export function Market({ t, p, lang, market }: Props) {
           </>
         )}
 
-        <div className={`pricing-detail${list && list.length > 0 ? "" : " pricing-detail--solo"}`}>
+        <div className={`pricing-detail${hasCalc ? "" : " pricing-detail--solo"}`}>
           <ul className="rules">
             {m.rules(p).map((r) => (
               <li key={r}>{r}</li>
             ))}
           </ul>
-          {list && list.length > 0 && <Calculator t={t} p={p} lang={lang} platform={market.platform} providers={list} />}
+          {hasCalc && market.platform && list && <Calculator t={t} p={p} lang={lang} platform={market.platform} providers={list} />}
         </div>
         <p className="fineprint">{m.sameAsApp}</p>
       </div>

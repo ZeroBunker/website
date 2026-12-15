@@ -11,8 +11,8 @@ export function Hero({ t, p }: { t: Content; p: P }) {
         <div className="hero__text">
           <p className="eyebrow">{t.hero.eyebrow}</p>
           <h1 id="hero-title">{t.hero.title}</h1>
-          <p className="lead">{t.hero.lead(p)}</p>
-          <p className="lead lead--2">{t.hero.lead2}</p>
+          <p className="lead">{t.hero.lead}</p>
+          <p className="lead lead--2">{t.hero.lead2(p)}</p>
           <div className="cta-row">
             <a className="btn btn--primary" href={`#${t.ids.downloads}`}>
               {t.hero.ctaDownload}
@@ -22,6 +22,13 @@ export function Hero({ t, p }: { t: Content; p: P }) {
               <ArrowIcon />
             </a>
           </div>
+          {t.hero.status(p) && (
+            <p className={`hero__status${p.listState === "list" ? " hero__status--live" : ""}`}>
+              <span className="hero__dot" aria-hidden="true" />
+              {t.hero.status(p)}{" "}
+              <a href={`#${t.ids.providers}`}>{t.hero.statusLink}</a>
+            </p>
+          )}
         </div>
 
         <div className="receipt" aria-labelledby="receipt-title">

@@ -4,9 +4,9 @@
  *   GET {VITE_API_BASE}/v1/providers  → approved providers with their own prices (provider_public)
  * Read at build time (scripts/prerender.mjs) and again in the browser.
  *
- * No providers or prices are ever invented: if the list cannot be read, `providers` is null and
- * the page shows a neutral "the current list is shown in the app" state. Only the platform's
- * UI suggestions (size tiers, periods) have a built-in fallback.
+ * Nothing is ever invented: if the list cannot be read, `providers` is null and the page shows a
+ * neutral "the current list is shown in the app" state; an empty directory ([]) has its own state;
+ * if /v1/platform cannot be read, the platform limits are left out of the copy and the calculator.
  *
  * Formulas mirror server/docs/ARCHITECTURE.md: per provider, staging = ceil(bytes * rate * days / 1e12),
  * archive = ceil(bytes * rate / 1e12), payment = max(min_charge, staging + archive); restore =
@@ -55,28 +55,19 @@ export interface Platform {
   maxProviders: number;
   bitcoinEnabled: boolean;
   minChargeCents: number;
-  bitcoinQuoteMinutes: number;
-  bitcoinConfirmations: number;
+  bitcoinQuoteMinutes: number | null;
+  bitcoinConfirmations: number | null;
 }
 
 export interface Market {
-  platform: Platform;
-  /** null = the list could not be read (never replaced by invented data). */
+  /** null = /v1/platform could not be read (limits are then not shown, never guessed). */
+  platform: Platform | null;
+  /** null = the list could not be read; [] = the directory has no approved providers yet. */
   providers: Provider[] | null;
   source: "api" | "fallback";
 }
 
-export const FALLBACK_PLATFORM: Platform = {
-  sizeTiersGb: [250, 500, 1000, 2000, 5000],
-  periodDays: [7, 14, 30],
-  maxProviders: 3,
-  bitcoinEnabled: false,
-  minChargeCents: 50,
-  bitcoinQuoteMinutes: 30,
-  bitcoinConfirmations: 2,
-};
-
-export const FALLBACK_MARKET: Market = { platform: FALLBACK_PLATFORM, providers: null, source: "fallback" };
+export const FALLBACK_MARKET: Market = { platform: null, providers: null, source: "fallback" };
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE || "http://localhost:8080").replace(/\/+$/, "");
 export const PLATFORM_URL = `${API_BASE}/v1/platform`;
@@ -93,18 +84,22 @@ const intList = (v: unknown): number[] | null => {
   return out.length ? out : null;
 };
 
-export function normalizePlatform(raw: unknown): Platform {
+/** /v1/platform → Platform, or null when the answer lacks the limits the page shows. */
+export function normalizePlatform(raw: unknown): Platform | null {
   const r = obj(raw);
-  const f = FALLBACK_PLATFORM;
+  const sizeTiersGb = intList(r.size_tiers_gb);
+  const periodDays = intList(r.period_days);
   const max = posInt(r.max_providers_per_vault);
+  const min = posInt(r.min_charge_cents);
+  if (!sizeTiersGb || !periodDays || !max || !min) return null;
   return {
-    sizeTiersGb: intList(r.size_tiers_gb) ?? f.sizeTiersGb,
-    periodDays: intList(r.period_days) ?? f.periodDays,
-    maxProviders: max ? Math.min(3, max) : f.maxProviders,
+    sizeTiersGb,
+    periodDays,
+    maxProviders: max,
     bitcoinEnabled: r.bitcoin_enabled === true,
-    minChargeCents: posInt(r.min_charge_cents) ?? f.minChargeCents,
-    bitcoinQuoteMinutes: posInt(r.bitcoin_quote_minutes) ?? f.bitcoinQuoteMinutes,
-    bitcoinConfirmations: posInt(r.bitcoin_confirmations) ?? f.bitcoinConfirmations,
+    minChargeCents: min,
+    bitcoinQuoteMinutes: posInt(r.bitcoin_quote_minutes),
+    bitcoinConfirmations: posInt(r.bitcoin_confirmations),
   };
 }
 
@@ -180,7 +175,7 @@ async function getJson(url: string, timeoutMs: number): Promise<unknown> {
 /** Reads both endpoints. Never throws: a failed provider list gives `providers: null`. */
 export async function fetchMarket(timeoutMs = 6000): Promise<Market> {
   const [plat, prov] = await Promise.allSettled([getJson(PLATFORM_URL, timeoutMs), getJson(PROVIDERS_URL, timeoutMs)]);
-  const platform = plat.status === "fulfilled" ? normalizePlatform(plat.value) : FALLBACK_PLATFORM;
+  const platform = plat.status === "fulfilled" ? normalizePlatform(plat.value) : null;
   if (prov.status !== "fulfilled") return { platform, providers: null, source: "fallback" };
   return { platform, providers: normalizeProviders(prov.value), source: "api" };
 }

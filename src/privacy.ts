@@ -146,7 +146,7 @@ function ro(_p: P): LegalDoc {
         id: "site",
         title: "10. Acest site",
         body: [
-          "Site-ul nu folosește cookie-uri, instrumente de analiză sau scripturi și fonturi de la terți. Dacă alegi manual tema, alegerea este salvată doar în browserul tău (localStorage). Pentru a afișa furnizorii și prețurile, browserul tău cere lista publică de la serverul platformei; cererea nu conține date despre tine. De aceea nu îți cerem consimțământul pentru cookie-uri.",
+          "Site-ul nu folosește cookie-uri, instrumente de analiză sau scripturi și fonturi de la terți. Dacă alegi manual tema, alegerea este salvată doar în browserul tău (localStorage). Pentru a afișa furnizorii și prețurile, browserul tău cere lista publică de la serverul platformei; cererea nu conține date despre tine. De aceea nu îți cerem consimțământul pentru cookie-uri. Linkurile de descărcare și de cod sursă duc la GitHub, care are propria politică de confidențialitate.",
         ],
       },
       {
@@ -362,7 +362,7 @@ function en(_p: P): LegalDoc {
         id: "website",
         title: "10. This website",
         body: [
-          "The website uses no cookies, analytics, or third-party scripts and fonts. If you choose a theme manually, the choice is saved only in your browser (localStorage). To show providers and prices, your browser requests the public list from the platform’s server; the request carries no data about you. That is why we do not ask for cookie consent.",
+          "The website uses no cookies, analytics, or third-party scripts and fonts. If you choose a theme manually, the choice is saved only in your browser (localStorage). To show providers and prices, your browser requests the public list from the platform’s server; the request carries no data about you. That is why we do not ask for cookie consent. Download and source-code links lead to GitHub, which has its own privacy policy.",
         ],
       },
       {

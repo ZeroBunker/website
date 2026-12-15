@@ -1,6 +1,48 @@
 import { ROUTES, type Content, type Lang, type P } from "../content";
-import { ArrowIcon, CodeIcon, EyeIcon, EyeOffIcon, KeyIcon, UsersIcon } from "../icons";
+import { ArrowIcon, CodeIcon, EyeIcon, EyeOffIcon, GlobeIcon, KeyIcon, UsersIcon } from "../icons";
 import { site } from "../config/site";
+
+/** The three parties of the project and who does what (server/docs/ARCHITECTURE.md). */
+export function Roles({ t, p }: { t: Content; p: P }) {
+  const r = t.roles;
+  const icons = [CodeIcon, GlobeIcon, KeyIcon];
+  return (
+    <section id={t.ids.roles} className="section section--band" aria-labelledby="roles-title">
+      <div className="wrap">
+        <header className="section__head">
+          <h2 id="roles-title">{r.title}</h2>
+          <p className="section__intro">{r.intro}</p>
+        </header>
+        <ol className="roles">
+          {r.cards(p).map((c, i) => {
+            const Icon = icons[i];
+            return (
+              <li key={c.title} className="role">
+                <span className="fact__icon">
+                  <Icon size={20} />
+                </span>
+                <h3>{c.title}</h3>
+                <p className="role__sub">{c.sub}</p>
+                <ul className="ticks">
+                  {c.does.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+                <p className="role__not">{c.not}</p>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="roles__join">
+          <a className="textlink" href={`#${t.ids.become}`}>
+            {r.join}
+            <ArrowIcon size={14} />
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}
 
 export function HowItWorks({ t, p }: { t: Content; p: P }) {
   return (

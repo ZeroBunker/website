@@ -71,7 +71,7 @@ export interface SiteConfig {
     };
   };
   /** Open-source repositories and licence. Each renders only when set. */
-  openSource: { serverRepoUrl: string | null; desktopRepoUrl: string | null; license: string | null };
+  openSource: { serverRepoUrl: string | null; desktopRepoUrl: string | null; websiteRepoUrl: string | null; license: string | null };
   /** Direct desktop downloads (installer URLs or a release page). */
   downloads: Record<DesktopPlatform, string | null>;
   /** Store listings. Rendered as neutral buttons with the store name, no official badge artwork. */
@@ -80,7 +80,7 @@ export interface SiteConfig {
 
 export const site: SiteConfig = {
   // PLACEHOLDER: the real public domain of the website.
-  siteUrl: "https://vault.example.com",
+  siteUrl: "https://zerobunker.eu",
 
   company: {
     legalName: null, // PLACEHOLDER
@@ -120,13 +120,15 @@ export const site: SiteConfig = {
   openSource: {
     serverRepoUrl: "https://github.com/ZeroBunker/backend",
     desktopRepoUrl: "https://github.com/ZeroBunker/ZeroBunker",
+    websiteRepoUrl: "https://github.com/ZeroBunker/website",
     license: "AGPL-3.0",
   },
 
   downloads: {
-    macos: null, // PLACEHOLDER
-    windows: null, // PLACEHOLDER
-    linux: null, // PLACEHOLDER
+    // GitHub Releases of the desktop app (installers for macOS Apple Silicon + Intel, Windows, Linux; not code-signed yet).
+    macos: "https://github.com/ZeroBunker/ZeroBunker/releases/latest",
+    windows: "https://github.com/ZeroBunker/ZeroBunker/releases/latest",
+    linux: "https://github.com/ZeroBunker/ZeroBunker/releases/latest",
   },
 
   stores: {

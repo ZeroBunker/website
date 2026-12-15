@@ -24,15 +24,16 @@ async function getJson(url) {
 }
 
 async function buildTimeMarket() {
-  let platform = FALLBACK_MARKET.platform;
+  let platform = FALLBACK_MARKET.platform; // null: limits are left out, never guessed
   try {
     platform = normalizePlatform(await getJson(PLATFORM_URL));
+    if (!platform) console.warn(`[prerender] ${PLATFORM_URL} answered without the expected fields; platform limits left out`);
   } catch (err) {
-    console.warn(`[prerender] ${PLATFORM_URL} unreachable (${err.message ?? err}); using built-in UI suggestions`);
+    console.warn(`[prerender] ${PLATFORM_URL} unreachable (${err.message ?? err}); platform limits left out`);
   }
   try {
     const providers = normalizeProviders(await getJson(PROVIDERS_URL));
-    console.log(`[prerender] ${providers.length} providers from ${PROVIDERS_URL}`);
+    console.log(`[prerender] ${providers.length} providers from ${PROVIDERS_URL}${providers.length === 0 ? " (empty directory state)" : ""}`);
     return { platform, providers, source: "api" };
   } catch (err) {
     console.warn(`[prerender] ${PROVIDERS_URL} unreachable (${err.message ?? err}); neutral state, no providers`);

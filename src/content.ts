@@ -26,23 +26,33 @@ const NB = " ";
 
 /** Live facts handed to copy that mentions them (formatted for the page language). */
 export interface P {
+  /** "list" = live list with providers; "empty" = live list, no approved providers yet; "unavailable" = not readable. */
+  listState: "list" | "empty" | "unavailable";
   /** Lowest rates across the live list; null when the list is unavailable or empty. */
   from: { archive: string; staging: string; restore: string } | null;
   providerCount: number;
   countryCount: number;
-  maxProviders: number;
-  min: string;
+  /** From /v1/platform; null when it could not be read (then the copy names no number). */
+  maxProviders: number | null;
+  min: string | null;
   zero: string;
-  bitcoinEnabled: boolean;
-  quoteMinutes: number;
-  confirmations: number;
+  bitcoinEnabled: boolean | null;
+  quoteMinutes: number | null;
+  confirmations: number | null;
+  /** Licence from src/config/site.ts, e.g. "AGPL-3.0"; null when unset. */
+  license: string | null;
 }
+
+/** "între 1 și 3" / "1 to 3" when the limit is known, otherwise a phrase without a number. */
+const rangeRo = (p: P) => (p.maxProviders ? `între 1 și ${p.maxProviders}` : "unul sau mai mulți");
+const rangeEn = (p: P) => (p.maxProviders ? `1 to ${p.maxProviders}` : "one or more");
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 const ro = {
   meta: {
-    title: "ZeroBunker — arhivare rece pe bandă LTO, la furnizori independenți",
+    title: "ZeroBunker — proiect deschis de arhivare rece pe bandă LTO, la companii independente",
     description:
-      "Arhivare rece, criptată pe dispozitivul tău, cu copii la furnizori independenți din țări diferite. Bandă LTO offline, fără abonament lunar, plătești direct furnizorilor.",
+      "ZeroBunker nu este o firmă de stocare: e un proiect open source cu un director de companii independente. Criptezi pe dispozitivul tău, alegi companiile, fiecare păstrează o copie pe bandă LTO offline.",
     ogLocale: "ro_RO",
   },
   skip: "Sari la conținut",
@@ -50,6 +60,7 @@ const ro = {
     label: "Secțiuni",
     menu: "Meniu",
     how: "Cum funcționează",
+    roles: "Cine face ce",
     providers: "Furnizori și prețuri",
     become: "Devino furnizor",
     downloads: "Descărcare",
@@ -59,6 +70,7 @@ const ro = {
   langSwitch: { label: "Limba", ro: "Română", en: "English" },
   ids: {
     how: "cum-functioneaza",
+    roles: "cine-face-ce",
     zk: "zero-knowledge",
     providers: "furnizori",
     transparency: "transparenta",
@@ -69,11 +81,19 @@ const ro = {
   },
 
   hero: {
-    eyebrow: "Zero Knowledge Cold Storage",
-    title: "Arhivare rece, criptată local, pentru date pe care vrei să le păstrezi ani de zile.",
-    lead: (p: P) =>
-      `Copii la furnizori independenți, în țări diferite — tu alegi. Fiecare dintre cei până la ${p.maxProviders} furnizori aleși păstrează o copie completă pe bandă LTO offline.`,
-    lead2: "Fără abonament lunar: plătești arhivarea o singură dată, direct fiecărui furnizor, și recuperarea doar când ai nevoie.",
+    eyebrow: "Proiect deschis și distribuit · Zero Knowledge Cold Storage",
+    title: "Arhivare rece pe bandă LTO, la companii independente pe care le alegi tu.",
+    lead:
+      "ZeroBunker nu este o firmă de stocare. Este un proiect deschis: software open source și un director în care companii independente — fiecare cu echipamentul, țara, prețurile și conturile ei de plată — păstrează copii ale arhivelor tale, criptate pe dispozitivul tău.",
+    lead2: (p: P) =>
+      `Alegi ${rangeRo(p)} companii și fiecare păstrează o copie completă. Nu există o firmă centrală care să țină toate arhivele sau banii: fiecare copie și fiecare plată merg direct la compania aleasă. Fără abonament lunar.`,
+    status: (p: P) =>
+      p.listState === "list"
+        ? `Acum în director: ${p.providerCount} ${plural(p.providerCount, "companie aprobată", "companii aprobate")}, în ${p.countryCount} ${plural(p.countryCount, "țară", "țări")}.`
+        : p.listState === "empty"
+          ? "Directorul nu are încă nicio companie aprobată; se deschide pe măsură ce companiile sunt aprobate."
+          : null,
+    statusLink: "Vezi directorul",
     ctaDownload: "Descarcă aplicația",
     ctaProviders: "Vezi furnizorii și prețurile",
     card: {
@@ -91,23 +111,73 @@ const ro = {
       fromRestore: "recuperare",
       foot: (p: P) =>
         p.from
-          ? `Prețuri stabilite de fiecare furnizor; cele mai mici din lista actuală. Plus spațiul temporar cât încarci, de la ${p.from.staging}${NB}/${NB}TB${NB}/${NB}zi.`
-          : "Fiecare furnizor își stabilește prețurile. Lista actuală, cu prețuri, e afișată în aplicație.",
-      noFee: "Platforma nu ia comision.",
+          ? `Prețuri stabilite de fiecare companie; cele mai mici din directorul actual. Plus spațiul temporar cât încarci, de la ${p.from.staging}${NB}/${NB}TB${NB}/${NB}zi.`
+          : p.listState === "empty"
+            ? "Fiecare companie își stabilește prețurile; încă nu e nicio companie listată în director."
+            : "Fiecare companie își stabilește prețurile. Directorul actual, cu prețuri, e afișat în aplicație.",
+      noFee: "Proiectul nu ia comision.",
     },
   },
 
-  benefitsTitle: "De ce ZeroBunker",
+  roles: {
+    title: "Cine face ce",
+    intro: "ZeroBunker are trei părți. Niciuna nu ține singură arhivele și banii tuturor.",
+    cards: (p: P) => [
+      {
+        title: "Proiectul ZeroBunker",
+        sub: "software-ul și directorul",
+        does: [
+          p.license
+            ? `Publică software-ul open source, sub licența ${p.license}: serverul și aplicația desktop.`
+            : "Publică software-ul open source: serverul și aplicația desktop.",
+          "Ține directorul public de companii și aprobă fiecare companie înainte să apară în el.",
+          "Aplică regula verificării lunare și publică istoricul fiecărei companii, inclusiv incidentele.",
+          "Găzduiește contul tău și evidența seifurilor, fără să le poată citi conținutul.",
+        ],
+        not: "Nu deține casete, nu primește plăți și nu ia comision.",
+      },
+      {
+        title: "Companiile participante",
+        sub: "furnizorii de stocare",
+        does: [
+          "Firme independente, fiecare cu echipamentul LTO, țara, spațiul de stocare, prețurile și conturile ei de plată (card prin Stripe și/sau Bitcoin).",
+          "Fiecare păstrează o copie completă a seifurilor care o aleg: primește datele criptate, le scrie pe bandă și le ține offline.",
+          "Primește plățile direct și face recuperările.",
+          "Confirmă lunar că toate casetele sunt disponibile; altfel iese din director.",
+        ],
+        not: "Nu poate citi datele și nu primește prin platformă numele tău sau numele seifului.",
+      },
+      {
+        title: "Tu, clientul",
+        sub: "cheia rămâne la tine",
+        does: [
+          "Criptezi datele pe calculatorul tău, în aplicație.",
+          `Alegi ${rangeRo(p)} companii, de preferat în țări diferite.`,
+          "Plătești fiecărei companii direct, o singură dată la creare; recuperarea, doar companiei de la care recuperezi.",
+          "Păstrezi parola seifului și codul de arhivare.",
+        ],
+        not: "Fără parola și codul tău, nimeni nu poate deschide datele.",
+      },
+    ],
+    join: "Ai o companie cu echipament LTO? Devino furnizor",
+  },
+
+  benefitsTitle: "De ce un proiect distribuit",
   facts: (p: P) => [
     {
-      title: "Furnizori independenți, țări diferite",
-      text: `Alegi între 1 și ${p.maxProviders} furnizori. Fiecare păstrează o copie completă, în țara lui, pe casetele lui.`,
+      title: "Fără o singură firmă la mijloc",
+      text: `Alegi ${rangeRo(p)} companii; fiecare păstrează o copie completă, în țara ei, pe casetele ei. Dacă una iese din joc, copiile de la celelalte nu sunt afectate.`,
     },
-    { title: "Criptat pe dispozitivul tău", text: "Aplicația criptează fișierele cu age înainte să plece de pe calculatorul tău. Nici furnizorii, nici platforma nu le pot citi." },
+    { title: "Criptat pe dispozitivul tău", text: "Aplicația criptează fișierele cu age înainte să plece de pe calculatorul tău. Nici companiile, nici proiectul nu le pot citi." },
     { title: "Bandă LTO, offline", text: "Fiecare copie e scrisă pe casete LTO păstrate deconectate de orice rețea." },
-    { title: "Fără cost recurent, fără comision", text: "Plătești o dată, la creare, direct fiecărui furnizor. Fără taxă lunară; platforma nu ia nimic din plată." },
-    { title: "Istoric public", text: "Fiecare furnizor are un istoric public: de când arhivează, cât a sigilat, verificările lunare și incidentele, cu raport." },
-    { title: "Software deschis", text: "Serverul și aplicația desktop sunt open source. Poți vedea exact ce face fiecare." },
+    { title: "Fără cost recurent, fără comision", text: "Plătești o dată, la creare, direct fiecărei companii. Fără taxă lunară; proiectul nu ia nimic din plată." },
+    { title: "Istoric public", text: "Fiecare companie are un istoric public: de când arhivează, cât a sigilat, verificările lunare și incidentele, cu raport." },
+    {
+      title: "Software deschis",
+      text: p.license
+        ? `Serverul și aplicația desktop sunt open source (${p.license}). Poți verifica exact ce face fiecare.`
+        : "Serverul și aplicația desktop sunt open source. Poți verifica exact ce face fiecare.",
+    },
   ],
 
   how: {
@@ -119,8 +189,8 @@ const ro = {
         text: "Alegi cât spațiu temporar îți trebuie și câte zile vrei să încarci, apoi cheia seifului: o parolă sau o cheie age a ta. Parola nu pleacă de pe calculatorul tău.",
       },
       {
-        title: "Alegi furnizorii",
-        text: `Din lista publică alegi între 1 și ${p.maxProviders} furnizori: vezi țara, prețurile, metodele de plată și istoricul fiecăruia. Fiecare va păstra o copie completă.`,
+        title: "Alegi companiile",
+        text: `Din directorul public alegi ${rangeRo(p)} furnizori — companii independente: vezi țara, prețurile, metodele de plată și istoricul fiecăruia. Fiecare va păstra o copie completă.`,
       },
       {
         title: "Plătești fiecare furnizor",
@@ -188,7 +258,9 @@ const ro = {
     unavailableTitle: "Lista actuală de furnizori e afișată în aplicație",
     unavailable:
       "Nu am putut încărca acum lista publică de furnizori. Fiecare furnizor își stabilește prețurile; în aplicație vezi lista la zi, cu prețurile, țara, metodele de plată și istoricul fiecăruia.",
-    empty: "Momentan nu există furnizori aprobați în listă.",
+    emptyTitle: "Niciun furnizor listat încă",
+    empty: "Directorul se deschide pe măsură ce companiile sunt aprobate. Prețurile, țările și istoricul lor vor apărea aici, direct din director.",
+    emptyCta: "Ai o companie cu echipament LTO? Devino furnizor",
     sortLabel: "Ordonează după",
     sort: { price: "preț", name: "nume", country: "țară" },
     cols: {
@@ -222,14 +294,14 @@ const ro = {
       "Arhivarea se calculează pe spațiul ales, nu pe cât încarci efectiv. Spațiul nefolosit nu se rambursează.",
       "Sigilarea e gratuită. Dacă ai nevoie de mai multe zile de încărcare, prelungești spațiul temporar, cu o plată către fiecare furnizor.",
       "Recuperarea se calculează pe cât ai sigilat și o plătești furnizorului de la care recuperezi.",
-      `Prețuri în euro. Orice plată are un minim de ${p.min}. 1 TB = 1000 GB.`,
+      p.min ? `Prețuri în euro. Orice plată are un minim de ${p.min}. 1 TB = 1000 GB.` : "Prețuri în euro. 1 TB = 1000 GB.",
     ],
     sameAsApp: "Aceleași prețuri ca în aplicație, care îți arată suma exactă pentru fiecare furnizor înainte să plătești.",
   },
 
   calc: {
     title: "Calculator",
-    intro: (p: P) => `Alege mărimea, zilele de încărcare și între 1 și ${p.maxProviders} furnizori.`,
+    intro: (p: P) => `Alege mărimea, zilele de încărcare și ${rangeRo(p)} furnizori.`,
     size: "Cât spațiu?",
     sizeCustom: "Altă mărime, în GB",
     days: "Câte zile de încărcare?",
@@ -256,10 +328,10 @@ const ro = {
   transparency: {
     title: "Transparență",
     paras: [
-      "Nu promitem „pentru totdeauna” — nimeni nu poate face asta onest. Promitem proces transparent, criptare zero-knowledge și toate măsurile rezonabile pentru ca arhiva ta să poată fi recuperată cât timp serviciul există.",
+      "ZeroBunker nu promite „pentru totdeauna” — nimeni nu poate face asta onest. Proiectul promite un proces transparent și criptare zero-knowledge, iar companiile participante iau toate măsurile rezonabile pentru ca arhiva ta să poată fi recuperată cât timp serviciul există.",
       "Pentru date de neînlocuit, recomandăm mereu regula 3-2-1: trei copii, pe cel puțin două tipuri de suport, dintre care una în altă locație. Copiile la furnizori din țări diferite ajută; ZeroBunker rămâne o copie suplimentară, nu singura.",
     ],
-    doTitle: "Ce face platforma concret",
+    doTitle: "Ce face proiectul concret",
     do: [
       "Aprobă fiecare furnizor înainte să apară în listă, după ce spațiul lui de stocare și metoda de plată trec verificările automate.",
       "Îi cere fiecărui furnizor să confirme lunar că toate casetele sunt disponibile; cine nu confirmă la timp iese din listă până confirmă.",
@@ -305,11 +377,12 @@ const ro = {
     desktopTitle: "Desktop",
     storesTitle: "Magazine de aplicații",
     platforms: { macos: "macOS", windows: "Windows", linux: "Linux" },
+    platformNotes: { macos: "Apple Silicon și Intel", windows: "", linux: "" },
     stores: { macAppStore: "Mac App Store", microsoftStore: "Microsoft Store", googlePlay: "Google Play", appStore: "App Store" },
     download: "Descarcă",
     open: "Deschide",
     soon: "În curând",
-    note: "Linkurile apar aici pe măsură ce aplicațiile sunt publicate.",
+    note: "Instalatoarele sunt publicate pe GitHub Releases, în depozitul aplicației. Momentan nu sunt semnate digital, așa că sistemul de operare va afișa un avertisment la instalare.",
   },
 
   faq: {
@@ -335,9 +408,16 @@ const ro = {
       },
       {
         q: "Cum funcționează plata în Bitcoin?",
-        a: p.bitcoinEnabled
-          ? `Dacă furnizorul acceptă Bitcoin, aplicația îți arată o adresă a furnizorului și suma exactă, valabilă ${p.quoteMinutes} de minute. Plata e confirmată după ${p.confirmations} confirmări în rețea. O sumă mai mică sau o plată sosită după expirare nu se confirmă automat: o analizează furnizorul. Tranzacțiile Bitcoin sunt publice prin natura lor.`
-          : "Dacă furnizorul acceptă Bitcoin, aplicația îți arată o adresă a furnizorului și suma exactă, valabilă un timp limitat. O sumă mai mică sau o plată sosită după expirare nu se confirmă automat: o analizează furnizorul. Tranzacțiile Bitcoin sunt publice prin natura lor.",
+        a: [
+          p.bitcoinEnabled === false ? "Plata în Bitcoin nu este activată acum pe platformă; poți plăti cu cardul furnizorilor care acceptă card." : null,
+          p.quoteMinutes
+            ? `Dacă furnizorul acceptă Bitcoin, aplicația îți arată o adresă a furnizorului și suma exactă, valabilă ${p.quoteMinutes} de minute.`
+            : "Dacă furnizorul acceptă Bitcoin, aplicația îți arată o adresă a furnizorului și suma exactă, valabilă un timp limitat.",
+          p.confirmations ? `Plata e confirmată după ${p.confirmations} confirmări în rețea.` : null,
+          "O sumă mai mică sau o plată sosită după expirare nu se confirmă automat: o analizează furnizorul. Tranzacțiile Bitcoin sunt publice prin natura lor.",
+        ]
+          .filter(Boolean)
+          .join(" "),
       },
       {
         q: "De ce bandă LTO?",
@@ -349,7 +429,7 @@ const ro = {
       },
       {
         q: "Ce se întâmplă dacă nu termin de încărcat la timp?",
-        a: "Poți prelungi spațiul temporar din aplicație, cu câte o plată către fiecare furnizor. Dacă expiră, mai ai 48 de ore să-l prelungești; după aceea, datele nesigilate se șterg.",
+        a: "Poți prelungi spațiul temporar din aplicație, cu câte o plată către fiecare furnizor. Dacă expiră, aplicația îți arată până când îl mai poți prelungi; după aceea, datele nesigilate se șterg.",
       },
       {
         q: "Cât durează o recuperare?",
@@ -373,7 +453,11 @@ const ro = {
     terms: "Termeni și condiții",
     privacy: "Politica de confidențialitate",
     operator: "Operatorul platformei",
-    openSource: "Open source",
+    openSource: "Cod sursă",
+    repoServer: "Server",
+    repoDesktop: "Aplicația desktop",
+    repoWebsite: "Acest site",
+    license: (l: string) => `Licență ${l}`,
   },
 
   termsPage: {
@@ -395,9 +479,9 @@ export type Content = typeof ro;
 
 const en: Content = {
   meta: {
-    title: "ZeroBunker — cold storage on LTO tape, with independent providers",
+    title: "ZeroBunker — an open project for LTO cold storage, with independent companies",
     description:
-      "Cold storage encrypted on your own device, with copies at independent providers in different countries. Offline LTO tape, no monthly subscription, you pay the providers directly.",
+      "ZeroBunker is not a storage company: it is an open-source project with a directory of independent companies. You encrypt on your device, choose the companies, and each keeps a copy on offline LTO tape.",
     ogLocale: "en_GB",
   },
   skip: "Skip to content",
@@ -405,6 +489,7 @@ const en: Content = {
     label: "Sections",
     menu: "Menu",
     how: "How it works",
+    roles: "Who does what",
     providers: "Providers & pricing",
     become: "Become a provider",
     downloads: "Download",
@@ -414,6 +499,7 @@ const en: Content = {
   langSwitch: { label: "Language", ro: "Română", en: "English" },
   ids: {
     how: "how-it-works",
+    roles: "who-does-what",
     zk: "zero-knowledge",
     providers: "providers",
     transparency: "transparency",
@@ -424,11 +510,19 @@ const en: Content = {
   },
 
   hero: {
-    eyebrow: "Zero Knowledge Cold Storage",
-    title: "Cold storage, encrypted on your own device, for data you want to keep for years.",
-    lead: (p: P) =>
-      `Copies with independent providers in different countries — you choose. Each of the up to ${p.maxProviders} providers you pick keeps a full copy on offline LTO tape.`,
-    lead2: "No monthly subscription: you pay for archiving once, directly to each provider, and for a restore only when you need one.",
+    eyebrow: "An open, distributed project · Zero Knowledge Cold Storage",
+    title: "Cold storage on LTO tape, with independent companies you choose.",
+    lead:
+      "ZeroBunker is not a storage company. It is an open project: open-source software and a directory where independent companies — each with its own equipment, country, prices and payment accounts — keep copies of your archives, encrypted on your own device.",
+    lead2: (p: P) =>
+      `You choose ${rangeEn(p)} companies and each keeps a full copy. There is no central company holding all the archives or the money: every copy and every payment goes straight to the company you chose. No monthly subscription.`,
+    status: (p: P) =>
+      p.listState === "list"
+        ? `In the directory now: ${p.providerCount} approved ${plural(p.providerCount, "company", "companies")} in ${p.countryCount} ${plural(p.countryCount, "country", "countries")}.`
+        : p.listState === "empty"
+          ? "The directory has no approved companies yet; it opens as companies are approved."
+          : null,
+    statusLink: "See the directory",
     ctaDownload: "Download the app",
     ctaProviders: "See providers and pricing",
     card: {
@@ -446,23 +540,73 @@ const en: Content = {
       fromRestore: "restore",
       foot: (p: P) =>
         p.from
-          ? `Prices set by each provider; the lowest in the current list. Plus temporary space while you upload, from ${p.from.staging}${NB}/${NB}TB${NB}/${NB}day.`
-          : "Each provider sets its own prices. The current list, with prices, is shown in the app.",
-      noFee: "The platform takes no fee.",
+          ? `Prices set by each company; the lowest in the current directory. Plus temporary space while you upload, from ${p.from.staging}${NB}/${NB}TB${NB}/${NB}day.`
+          : p.listState === "empty"
+            ? "Each company sets its own prices; no company is listed in the directory yet."
+            : "Each company sets its own prices. The current directory, with prices, is shown in the app.",
+      noFee: "The project takes no fee.",
     },
   },
 
-  benefitsTitle: "Why ZeroBunker",
+  roles: {
+    title: "Who does what",
+    intro: "ZeroBunker has three parties. None of them holds everyone’s archives and money on its own.",
+    cards: (p: P) => [
+      {
+        title: "The ZeroBunker project",
+        sub: "the software and the directory",
+        does: [
+          p.license
+            ? `Publishes the open-source software, under the ${p.license} licence: the server and the desktop app.`
+            : "Publishes the open-source software: the server and the desktop app.",
+          "Runs the public directory of companies and approves each company before it appears there.",
+          "Enforces the monthly verification rule and publishes each company’s history, incidents included.",
+          "Hosts your account and the records of your vaults, without being able to read their contents.",
+        ],
+        not: "Holds no tapes, receives no payments and takes no fee.",
+      },
+      {
+        title: "The participating companies",
+        sub: "the storage providers",
+        does: [
+          "Independent firms, each with its own LTO equipment, country, storage, prices and payment accounts (cards through Stripe and/or Bitcoin).",
+          "Each keeps a full copy of the vaults that choose it: it receives the encrypted data, writes it to tape and keeps it offline.",
+          "Receives payments directly and performs restores.",
+          "Confirms monthly that all tapes are available; otherwise it drops out of the directory.",
+        ],
+        not: "Cannot read the data and does not receive your name or the vault name through the platform.",
+      },
+      {
+        title: "You, the customer",
+        sub: "the key stays with you",
+        does: [
+          "You encrypt the data on your computer, in the app.",
+          `You choose ${rangeEn(p)} companies, ideally in different countries.`,
+          "You pay each company directly, once at creation; a restore only to the company you restore from.",
+          "You keep the vault passphrase and the archive code.",
+        ],
+        not: "Without your passphrase and code, nobody can open the data.",
+      },
+    ],
+    join: "Run a company with LTO equipment? Become a provider",
+  },
+
+  benefitsTitle: "Why a distributed project",
   facts: (p: P) => [
     {
-      title: "Independent providers, different countries",
-      text: `Choose 1 to ${p.maxProviders} providers. Each keeps a full copy, in its own country, on its own cartridges.`,
+      title: "No single company in the middle",
+      text: `Choose ${rangeEn(p)} companies; each keeps a full copy, in its own country, on its own cartridges. If one drops out, the copies with the others are not affected.`,
     },
-    { title: "Encrypted on your device", text: "The app encrypts your files with age before they leave your computer. Neither providers nor the platform can read them." },
+    { title: "Encrypted on your device", text: "The app encrypts your files with age before they leave your computer. Neither the companies nor the project can read them." },
     { title: "LTO tape, offline", text: "Every copy is written to LTO cartridges kept disconnected from any network." },
-    { title: "No recurring cost, no fee", text: "You pay once, at creation, directly to each provider. No monthly fee; the platform takes nothing from the payment." },
-    { title: "Public history", text: "Every provider has a public history: since when it archives, how much it sealed, monthly verifications and incidents, with a report." },
-    { title: "Open source", text: "The server and the desktop app are open source. You can see exactly what each one does." },
+    { title: "No recurring cost, no fee", text: "You pay once, at creation, directly to each company. No monthly fee; the project takes nothing from the payment." },
+    { title: "Public history", text: "Every company has a public history: since when it archives, how much it sealed, monthly verifications and incidents, with a report." },
+    {
+      title: "Open source",
+      text: p.license
+        ? `The server and the desktop app are open source (${p.license}). You can check exactly what each one does.`
+        : "The server and the desktop app are open source. You can check exactly what each one does.",
+    },
   ],
 
   how: {
@@ -474,8 +618,8 @@ const en: Content = {
         text: "Choose how much temporary space you need and how many days you want for uploading, then the vault key: a passphrase or an age key of your own. The passphrase never leaves your computer.",
       },
       {
-        title: "Choose the providers",
-        text: `From the public list, pick 1 to ${p.maxProviders} providers: you see each one’s country, prices, payment methods and history. Each will keep a full copy.`,
+        title: "Choose the companies",
+        text: `From the public directory, pick ${rangeEn(p)} providers — independent companies: you see each one’s country, prices, payment methods and history. Each will keep a full copy.`,
       },
       {
         title: "Pay each provider",
@@ -537,7 +681,9 @@ const en: Content = {
     unavailableTitle: "The current provider list is shown in the app",
     unavailable:
       "We could not load the public provider list right now. Each provider sets its own prices; the app shows the up-to-date list with each provider’s prices, country, payment methods and history.",
-    empty: "There are no approved providers in the list at the moment.",
+    emptyTitle: "No providers listed yet",
+    empty: "The directory opens as companies are approved. Their prices, countries and history will appear here, straight from the directory.",
+    emptyCta: "Run a company with LTO equipment? Become a provider",
     sortLabel: "Sort by",
     sort: { price: "price", name: "name", country: "country" },
     cols: {
@@ -571,14 +717,14 @@ const en: Content = {
       "Archiving is charged on the space you chose, not on what you actually upload. Unused space is not refunded.",
       "Sealing is free. If you need more upload days, you extend the temporary space, with one payment to each provider.",
       "A restore is charged on what you sealed and paid to the provider you restore from.",
-      `Prices in euro. Every payment has a minimum of ${p.min}. 1 TB = 1000 GB.`,
+      p.min ? `Prices in euro. Every payment has a minimum of ${p.min}. 1 TB = 1000 GB.` : "Prices in euro. 1 TB = 1000 GB.",
     ],
     sameAsApp: "The same prices as in the app, which shows you the exact amount for each provider before you pay.",
   },
 
   calc: {
     title: "Calculator",
-    intro: (p: P) => `Pick the size, the upload days and 1 to ${p.maxProviders} providers.`,
+    intro: (p: P) => `Pick the size, the upload days and ${rangeEn(p)} providers.`,
     size: "How much space?",
     sizeCustom: "Other size, in GB",
     days: "How many upload days?",
@@ -605,10 +751,10 @@ const en: Content = {
   transparency: {
     title: "Transparency",
     paras: [
-      "We do not promise “forever” — nobody can honestly promise that. We promise a transparent process, zero-knowledge encryption and every reasonable measure so that your archive can be recovered for as long as the service exists.",
+      "ZeroBunker does not promise “forever” — nobody can honestly promise that. The project promises a transparent process and zero-knowledge encryption, and the participating companies take every reasonable measure so that your archive can be recovered for as long as the service exists.",
       "For irreplaceable data we always recommend the 3-2-1 rule: three copies, on at least two kinds of media, one of them in another location. Copies with providers in different countries help; ZeroBunker remains an additional copy, not the only one.",
     ],
-    doTitle: "What the platform does, concretely",
+    doTitle: "What the project does, concretely",
     do: [
       "Approves every provider before it is listed, once its storage and payment method pass the automatic checks.",
       "Requires every provider to confirm monthly that all tapes are available; a provider that does not confirm in time drops off the list until it does.",
@@ -654,11 +800,12 @@ const en: Content = {
     desktopTitle: "Desktop",
     storesTitle: "App stores",
     platforms: { macos: "macOS", windows: "Windows", linux: "Linux" },
+    platformNotes: { macos: "Apple Silicon and Intel", windows: "", linux: "" },
     stores: { macAppStore: "Mac App Store", microsoftStore: "Microsoft Store", googlePlay: "Google Play", appStore: "App Store" },
     download: "Download",
     open: "Open",
     soon: "Coming soon",
-    note: "Links appear here as the apps are published.",
+    note: "Installers are published on GitHub Releases, in the app’s repository. They are currently not code-signed, so your operating system will show a warning when you install.",
   },
 
   faq: {
@@ -684,9 +831,16 @@ const en: Content = {
       },
       {
         q: "How does paying in Bitcoin work?",
-        a: p.bitcoinEnabled
-          ? `If the provider accepts Bitcoin, the app shows you one of the provider’s addresses and the exact amount, valid for ${p.quoteMinutes} minutes. The payment is confirmed after ${p.confirmations} network confirmations. A smaller amount, or a payment arriving after expiry, is not confirmed automatically: the provider reviews it. Bitcoin transactions are public by nature.`
-          : "If the provider accepts Bitcoin, the app shows you one of the provider’s addresses and the exact amount, valid for a limited time. A smaller amount, or a payment arriving after expiry, is not confirmed automatically: the provider reviews it. Bitcoin transactions are public by nature.",
+        a: [
+          p.bitcoinEnabled === false ? "Bitcoin payment is not enabled on the platform right now; you can pay by card the providers that accept cards." : null,
+          p.quoteMinutes
+            ? `If the provider accepts Bitcoin, the app shows you one of the provider’s addresses and the exact amount, valid for ${p.quoteMinutes} minutes.`
+            : "If the provider accepts Bitcoin, the app shows you one of the provider’s addresses and the exact amount, valid for a limited time.",
+          p.confirmations ? `The payment is confirmed after ${p.confirmations} network confirmations.` : null,
+          "A smaller amount, or a payment arriving after expiry, is not confirmed automatically: the provider reviews it. Bitcoin transactions are public by nature.",
+        ]
+          .filter(Boolean)
+          .join(" "),
       },
       {
         q: "Why LTO tape?",
@@ -698,7 +852,7 @@ const en: Content = {
       },
       {
         q: "What if I do not finish uploading in time?",
-        a: "You can extend the temporary space from the app, with one payment to each provider. If it expires, you still have 48 hours to extend it; after that, the unsealed data is deleted.",
+        a: "You can extend the temporary space from the app, with one payment to each provider. If it expires, the app shows you until when you can still extend it; after that, the unsealed data is deleted.",
       },
       {
         q: "How long does a restore take?",
@@ -722,7 +876,11 @@ const en: Content = {
     terms: "Terms and conditions",
     privacy: "Privacy policy",
     operator: "Platform operator",
-    openSource: "Open source",
+    openSource: "Source code",
+    repoServer: "Server",
+    repoDesktop: "Desktop app",
+    repoWebsite: "This website",
+    license: (l: string) => `${l} licence`,
   },
 
   termsPage: {
