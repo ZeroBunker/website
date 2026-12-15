@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PATHS, ROUTES, type Content, type Lang } from "../content";
+import { PATHS, legalHref, type Content, type Lang } from "../content";
 import type { LegalDoc } from "../terms";
 import { BackIcon } from "../vendor/ui-icons";
 
@@ -12,7 +12,7 @@ function rich(text: string, t: Content, lang: Lang): ReactNode {
     if (!m) return part;
     const key = m[1] as "terms" | "privacy";
     return (
-      <a key={i} href={ROUTES[key][lang]}>
+      <a key={i} href={legalHref(key, lang)}>
         {t.legalLinks[key]}
       </a>
     );

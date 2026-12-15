@@ -1,4 +1,4 @@
-import { content, LANGS, ROUTES, type Lang, type Page } from "./content";
+import { content, LANG_INFO, pageLangs, routeOf, type Lang, type Page } from "./content";
 import { site } from "./config/site";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -14,14 +14,15 @@ export function headTags(lang: Lang, page: Page = "home"): string {
       : page === "privacy"
         ? { ...c.meta, title: c.privacyPage.title, description: c.privacyPage.description }
         : c.meta;
-  const url = absoluteUrl(ROUTES[page][lang]);
+  const langs = pageLangs(page);
+  const url = absoluteUrl(routeOf(page, lang) ?? "/");
   const image = absoluteUrl("/og-image.png");
   const tags = [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${absoluteUrl(ROUTES[page][l])}" />`),
-    `<link rel="alternate" hreflang="x-default" href="${absoluteUrl(ROUTES[page].ro)}" />`,
+    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${absoluteUrl(routeOf(page, l) ?? "/")}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${absoluteUrl(routeOf(page, "ro") ?? "/")}" />`,
     `<meta name="theme-color" content="#0d1013" media="(prefers-color-scheme: dark)" />`,
     `<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />`,
     `<meta property="og:type" content="website" />`,
@@ -29,8 +30,8 @@ export function headTags(lang: Lang, page: Page = "home"): string {
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:locale" content="${m.ogLocale}" />`,
-    ...LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${content[l].meta.ogLocale}" />`),
+    `<meta property="og:locale" content="${LANG_INFO[lang].og}" />`,
+    ...langs.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${LANG_INFO[l].og}" />`),
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { content, type Lang, type P, type Page } from "./content";
-import { fetchMarket, summarize, type Market as MarketData } from "./lib/market";
+import { useMemo } from "react";
+import { content, isLegalLang, type Lang, type P, type Page } from "./content";
+import { summarize, type Market as MarketData } from "./lib/market";
+import { useLiveMarket } from "./lib/useLiveMarket";
 import { eur } from "./lib/format";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
@@ -22,20 +23,10 @@ export interface AppProps {
 }
 
 export function App({ lang, page, initialMarket, year }: AppProps) {
-  const [market, setMarket] = useState<MarketData>(initialMarket);
+  // Live directory: read on load, then periodically while the tab is visible (home page only).
+  const live = useLiveMarket(initialMarket, page === "home");
+  const market = live.market;
   const t = content[lang];
-
-  useEffect(() => {
-    if (page !== "home") return;
-    let alive = true;
-    fetchMarket().then((live) => {
-      // A failed refresh never replaces a list that is already shown.
-      if (alive) setMarket((prev) => (live.providers !== null || prev.providers === null ? live : prev));
-    });
-    return () => {
-      alive = false;
-    };
-  }, [page]);
 
   const p: P = useMemo(() => {
     const s = market.providers ? summarize(market.providers) : null;
@@ -68,9 +59,9 @@ export function App({ lang, page, initialMarket, year }: AppProps) {
       </a>
       <Header lang={lang} page={page} t={t} />
       <main id="main" tabIndex={-1} data-market-source={page === "home" ? market.source : undefined}>
-        {page === "terms" ? (
+        {page === "terms" && isLegalLang(lang) ? (
           <LegalPage t={t} lang={lang} doc={termsDoc(lang, p)} draft={site.terms.draftNotice} />
-        ) : page === "privacy" ? (
+        ) : page === "privacy" && isLegalLang(lang) ? (
           <LegalPage t={t} lang={lang} doc={privacyDoc(lang, p)} draft={site.privacy.draftNotice} />
         ) : (
           <>
@@ -78,7 +69,7 @@ export function App({ lang, page, initialMarket, year }: AppProps) {
             <Roles t={t} p={p} />
             <HowItWorks t={t} p={p} />
             <ZeroKnowledge t={t} />
-            <Market t={t} p={p} lang={lang} market={market} />
+            <Market t={t} p={p} lang={lang} market={market} updatedAt={live.updatedAt} failing={live.failing} />
             <Transparency t={t} lang={lang} />
             <BecomeProvider t={t} />
             <OpenSource t={t} />

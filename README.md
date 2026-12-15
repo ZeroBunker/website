@@ -1,6 +1,6 @@
 # ZeroBunker website
 
-Static, prerendered presentation site for ZeroBunker (Romanian + English): home page with live
+Static, prerendered presentation site for ZeroBunker (ro, en, it, fr, es, de; legal pages ro + en): home page with live
 prices, terms and privacy pages. Vite + React; `npm run build` writes plain HTML for every page.
 
 - Owner-provided facts (domain, company details, download links, legal facts): `src/config/site.ts`
@@ -40,3 +40,15 @@ npm run lint
 VITE_API_BASE=https://api.example.com npm run build   # output in dist/
 npm run preview          # serves dist/ on http://localhost:1423
 ```
+
+## Languages
+
+Copy lives in `src/i18n/<lang>.ts` (shape defined by `ro.ts`). Adding a language = one more file there
+plus one entry in `src/i18n/index.ts`. Terms and privacy exist in Romanian and English only (drafts
+awaiting legal review); other languages link to the English versions.
+
+## Live provider list
+
+The home page reads `/v1/providers` and `/v1/platform` on load, then about every 60 s while the tab is
+visible and again when it regains focus (`src/lib/useLiveMarket.ts`); hidden tabs do not poll, failures
+back off, and a failed read never replaces the list already shown.

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Content, Lang, P } from "../content";
 import { priceKey, quoteFor, type Platform, type Provider } from "../lib/market";
 import { countryName, eur, size as fmtSize } from "../lib/format";
@@ -30,7 +30,19 @@ export function Calculator({ t, p, lang, platform, providers }: Props) {
   const [daysRaw, setDaysRaw] = useState(String(platform.periodDays[0]));
   const [picked, setPicked] = useState<string[]>(() => (byPrice[0] ? [byPrice[0].id] : []));
 
-  // Keep only ids still in the list (the list may refresh after load).
+  // The list refreshes live. A chosen provider that leaves the directory is dropped from the
+  // calculation, with a short notice naming it; other choices (size, days, providers) are kept.
+  const names = useRef(new Map<string, string>());
+  for (const x of providers) names.current.set(x.id, x.name);
+  const [dropped, setDropped] = useState<string[]>([]);
+  useEffect(() => {
+    const gone = picked.filter((pid) => !providers.some((x) => x.id === pid));
+    if (!gone.length) return;
+    setDropped(gone.map((pid) => names.current.get(pid) ?? pid));
+    const kept = picked.filter((pid) => !gone.includes(pid));
+    setPicked(kept.length ? kept : byPrice[0] ? [byPrice[0].id] : []);
+  }, [providers, picked, byPrice]);
+
   const chosen = picked.map((pid) => providers.find((x) => x.id === pid)).filter((x): x is Provider => !!x);
   const sizeGb = clampInt(sizeRaw, SIZE_MAX_GB);
   const days = clampInt(daysRaw, DAYS_MAX);
@@ -152,6 +164,14 @@ export function Calculator({ t, p, lang, platform, providers }: Props) {
       </form>
 
       <div className="calc__out" aria-live="polite">
+        {dropped.length > 0 && (
+          <p className="calc__dropped" role="status">
+            {c.dropped(dropped.join(", "))}
+            <button type="button" className="calc__dismiss" onClick={() => setDropped([])} aria-label={c.remove}>
+              ×
+            </button>
+          </p>
+        )}
         <div className="bill">
           <h4>{c.nowTitle}</h4>
           {quotes.map(({ x, q }) => {

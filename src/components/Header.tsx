@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VaultIcon } from "../vendor/ui-icons";
-import { LANGS, PATHS, ROUTES, type Content, type Lang, type Page } from "../content";
-import { MenuIcon, MonitorIcon, MoonIcon, SunIcon } from "../icons";
+import { LANGS, LANG_INFO, PATHS, routeOf, type Content, type Lang, type Page } from "../content";
+import { GlobeIcon, MenuIcon, MonitorIcon, MoonIcon, SunIcon } from "../icons";
 
 type Mode = "system" | "light" | "dark";
 const KEY = "zb.site.theme";
@@ -45,6 +45,56 @@ function useThemeMode(): [Mode, (m: Mode) => void] {
     setMode(m);
   };
   return [mode, choose];
+}
+
+/**
+ * Compact language menu: a native <details> disclosure (keyboard: Tab to it, Enter/Space opens,
+ * Tab through the links, Escape closes). Each entry links to the same page in that language when
+ * it exists (legal pages exist in RO and EN only), otherwise to that language's home page.
+ */
+function LangMenu({ lang, page, t }: { lang: Lang; page: Page; t: Content }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onDoc = (e: MouseEvent) => {
+      if (el.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && el.open) {
+        el.open = false;
+        el.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("click", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  return (
+    <details className="langmenu" ref={ref}>
+      <summary className="langmenu__btn" aria-label={`${t.langSwitch.label}: ${LANG_INFO[lang].name}`}>
+        <GlobeIcon size={16} />
+        <span aria-hidden="true">{lang.toUpperCase()}</span>
+      </summary>
+      <ul className="langmenu__list" aria-label={t.langSwitch.menu}>
+        {LANGS.map((l) => (
+          <li key={l}>
+            <a href={routeOf(page, l) ?? PATHS[l]} hrefLang={l} lang={l} aria-current={l === lang ? "page" : undefined}>
+              <span className="langmenu__code" aria-hidden="true">
+                {l.toUpperCase()}
+              </span>
+              {LANG_INFO[l].name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }
 
 export function Header({ lang, page, t }: { lang: Lang; page: Page; t: Content }) {
@@ -100,22 +150,7 @@ export function Header({ lang, page, t }: { lang: Lang; page: Page; t: Content }
           </nav>
 
           <div className="site-nav__tools">
-            <ul className="lang" aria-label={t.langSwitch.label}>
-              {LANGS.map((l) => (
-                <li key={l}>
-                  <a
-                    href={ROUTES[page][l]}
-                    hrefLang={l}
-                    lang={l}
-                    aria-current={l === lang ? "page" : undefined}
-                    title={t.langSwitch[l]}
-                  >
-                    <span aria-hidden="true">{l.toUpperCase()}</span>
-                    <span className="sr-only">{t.langSwitch[l]}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <LangMenu lang={lang} page={page} t={t} />
 
             <div className="theme" role="group" aria-label={t.theme.label}>
               {modes.map(({ m, label, Icon }) => (

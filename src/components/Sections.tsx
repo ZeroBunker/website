@@ -1,4 +1,4 @@
-import { ROUTES, type Content, type Lang, type P } from "../content";
+import { legalHref, type Content, type Lang, type P } from "../content";
 import { ArrowIcon, CodeIcon, EyeIcon, EyeOffIcon, GlobeIcon, KeyIcon, UsersIcon } from "../icons";
 import { site } from "../config/site";
 
@@ -120,7 +120,7 @@ export function Transparency({ t, lang }: { t: Content; lang: Lang }) {
             <p key={s}>{s}</p>
           ))}
           <p>
-            <a className="textlink" href={ROUTES.terms[lang]}>
+            <a className="textlink" href={legalHref("terms", lang)}>
               {x.termsLink}
               <ArrowIcon size={14} />
             </a>
@@ -157,7 +157,7 @@ export function Faq({ t, p, lang }: { t: Content; p: P; lang: Lang }) {
                 {it.terms && (
                   <>
                     {" "}
-                    <a href={ROUTES.terms[lang]}>{t.faq.termsLink}</a>.
+                    <a href={legalHref("terms", lang)}>{t.faq.termsLink}</a>.
                   </>
                 )}
               </p>

@@ -8,7 +8,7 @@
  * If the code changes, update this text. Facts the owner must decide come from the config and print
  * as "[de completat: …]" / "[to be completed: …]". Do not invent providers, places or periods.
  */
-import type { Lang, P } from "./content";
+import type { LegalLang as Lang, P } from "./content";
 import { site } from "./config/site";
 import type { LegalDoc } from "./terms";
 

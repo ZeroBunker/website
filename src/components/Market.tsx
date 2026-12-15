@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import type { Content, Lang, P } from "../content";
 import { priceKey, type Market as MarketData, type Provider } from "../lib/market";
-import { bytes, countryName, eur, monthYear } from "../lib/format";
+import { bytes, clock, countryName, eur, locale, monthYear } from "../lib/format";
 import { Calculator } from "./Calculator";
-import { ArrowIcon } from "../icons";
+import { ArrowIcon, GlobeIcon } from "../icons";
 
 type Sort = "price" | "name" | "country";
 const COLLAPSED = 8;
@@ -13,10 +13,14 @@ interface Props {
   p: P;
   lang: Lang;
   market: MarketData;
+  /** Last successful read in this browser (null before the first one, e.g. in the prerendered HTML). */
+  updatedAt?: Date | null;
+  /** The latest refresh failed; the list shown is the last good one. */
+  failing?: boolean;
 }
 
 /** "Providers and pricing": live summary, provider table, calculator; neutral state without a list. */
-export function Market({ t, p, lang, market }: Props) {
+export function Market({ t, p, lang, market, updatedAt = null, failing = false }: Props) {
   const m = t.market;
   const list = market.providers;
   // The calculator needs both the live list and the platform limits; it is never fed guessed values.
@@ -30,6 +34,8 @@ export function Market({ t, p, lang, market }: Props) {
           <p className="section__intro">{m.intro}</p>
         </header>
 
+        {list !== null && <LiveStamp t={t} lang={lang} updatedAt={updatedAt} failing={failing} />}
+
         {list === null ? (
           <div className="market-empty" role="note">
             <h3>{m.unavailableTitle}</h3>
@@ -37,14 +43,19 @@ export function Market({ t, p, lang, market }: Props) {
           </div>
         ) : list.length === 0 ? (
           <div className="market-empty market-empty--directory" role="note">
-            <h3>{m.emptyTitle}</h3>
-            <p>{m.empty}</p>
-            <p>
-              <a className="textlink" href={`#${t.ids.become}`}>
-                {m.emptyCta}
-                <ArrowIcon size={14} />
-              </a>
-            </p>
+            <span className="market-empty__icon" aria-hidden="true">
+              <GlobeIcon size={24} />
+            </span>
+            <div>
+              <h3>{m.emptyTitle}</h3>
+              <p>{m.empty}</p>
+              <p>
+                <a className="btn btn--secondary" href={`#${t.ids.become}`}>
+                  {m.emptyCta}
+                  <ArrowIcon size={14} />
+                </a>
+              </p>
+            </div>
           </div>
         ) : (
           <>
@@ -64,6 +75,18 @@ export function Market({ t, p, lang, market }: Props) {
         <p className="fineprint">{m.sameAsApp}</p>
       </div>
     </section>
+  );
+}
+
+/** Discreet live indicator: when the list was last read in this browser, or that a refresh failed. */
+function LiveStamp({ t, lang, updatedAt, failing }: { t: Content; lang: Lang; updatedAt: Date | null; failing: boolean }) {
+  const l = t.market.live;
+  if (!updatedAt) return <p className="livestamp" aria-hidden="true" />; // keeps the space; nothing to say yet
+  return (
+    <p className={`livestamp${failing ? " livestamp--stale" : ""}`} title={l.label}>
+      <span className="livestamp__dot" aria-hidden="true" />
+      {failing ? l.stale(clock(updatedAt, lang)) : l.updated(clock(updatedAt, lang))}
+    </p>
   );
 }
 
@@ -162,7 +185,7 @@ function ProviderRow({ t, lang, x }: { t: Content; lang: Lang; x: Provider }) {
   const h = x.history;
   const langs = x.languages.map((l) => {
     try {
-      return new Intl.DisplayNames([lang === "en" ? "en-GB" : "ro-RO"], { type: "language" }).of(l) ?? l;
+      return new Intl.DisplayNames([locale(lang)], { type: "language" }).of(l) ?? l;
     } catch {
       return l;
     }

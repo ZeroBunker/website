@@ -1,18 +1,25 @@
-import type { Lang } from "../content";
+import { LANG_INFO, type Lang } from "../i18n";
 
 const NBSP = "\u00a0";
 
-const locale = (lang: Lang) => (lang === "en" ? "en-GB" : "ro-RO");
+export const locale = (lang: Lang) => LANG_INFO[lang].locale;
 
-/** Cents → "25 €" / "0,50 €" (ro), "€25" / "€0.50" (en). Whole euros drop the decimals. */
+/** Cents → euro amount formatted for the page locale ("25 €", "€25", "0,50 €"). Whole euros drop the decimals. */
 export function eur(cents: number, lang: Lang, opts: { forceDecimals?: boolean } = {}): string {
   const v = cents / 100;
   const whole = Number.isInteger(v) && !opts.forceDecimals;
-  const n = new Intl.NumberFormat(locale(lang), {
+  return new Intl.NumberFormat(locale(lang), {
+    style: "currency",
+    currency: "EUR",
+    currencyDisplay: "narrowSymbol",
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: whole ? 0 : 2,
   }).format(v);
-  return lang === "en" ? `€${n}` : `${n}${NBSP}€`;
+}
+
+/** "14:05" in the page locale. */
+export function clock(d: Date, lang: Lang): string {
+  return new Intl.DateTimeFormat(locale(lang), { hour: "2-digit", minute: "2-digit" }).format(d);
 }
 
 export function num(v: number, lang: Lang, maxDigits = 2): string {

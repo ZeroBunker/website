@@ -14,7 +14,7 @@ const dist = join(root, "dist");
 const ssrDir = join(root, "dist-ssr");
 
 const ssr = await import(pathToFileURL(join(ssrDir, "entry-server.js")).href);
-const { LANGS, PAGES, ROUTES, headTags, absoluteUrl, site, FALLBACK_MARKET, PLATFORM_URL, PROVIDERS_URL, normalizePlatform, normalizeProviders, render } =
+const { PAGES, pageLangs, routeOf, headTags, absoluteUrl, site, FALLBACK_MARKET, PLATFORM_URL, PROVIDERS_URL, normalizePlatform, normalizeProviders, render } =
   ssr;
 
 async function getJson(url) {
@@ -60,12 +60,14 @@ function renderPage(lang, page) {
     .replace("</body>", `  ${boot}\n  </body>`);
 }
 
+// Home in every language; legal pages only in the languages they exist in (RO, EN).
 for (const page of PAGES) {
-  for (const lang of LANGS) {
-    const out = join(dist, ROUTES[page][lang], "index.html");
+  for (const lang of pageLangs(page)) {
+    const route = routeOf(page, lang);
+    const out = join(dist, route, "index.html");
     await mkdir(dirname(out), { recursive: true });
     await writeFile(out, renderPage(lang, page));
-    console.log(`[prerender] ${ROUTES[page][lang]} -> ${out.slice(root.length + 1)}`);
+    console.log(`[prerender] ${route} -> ${out.slice(root.length + 1)}`);
   }
 }
 
@@ -77,13 +79,16 @@ await writeFile(
 
 const today = new Date().toISOString().slice(0, 10);
 const alternates = (page) =>
-  LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absoluteUrl(ROUTES[page][l])}" />`).join("\n");
+  [
+    ...pageLangs(page).map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absoluteUrl(routeOf(page, l))}" />`),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${absoluteUrl(routeOf(page, "ro"))}" />`,
+  ].join("\n");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${PAGES.flatMap((page) =>
-  LANGS.map(
+  pageLangs(page).map(
     (l) => `  <url>
-    <loc>${absoluteUrl(ROUTES[page][l])}</loc>
+    <loc>${absoluteUrl(routeOf(page, l))}</loc>
     <lastmod>${today}</lastmod>
 ${alternates(page)}
   </url>`,

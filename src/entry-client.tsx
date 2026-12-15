@@ -1,7 +1,7 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./styles/site.css";
 import { App } from "./App";
-import { content, type Lang, type Page } from "./content";
+import { LANGS, content, type Lang, type Page } from "./content";
 import { FALLBACK_MARKET, type Market } from "./lib/market";
 
 interface Boot {
@@ -23,7 +23,7 @@ function readBoot(): Boot {
   }
   // Dev server (no prerender): language from the path, no provider list until the API answers.
   const path = location.pathname;
-  const lang: Lang = path.startsWith("/en") ? "en" : "ro";
+  const lang: Lang = LANGS.find((l) => l !== "ro" && (path === `/${l}` || path.startsWith(`/${l}/`))) ?? "ro";
   const page: Page = /\/(termeni|terms)\/?$/.test(path)
     ? "terms"
     : /\/(confidentialitate|privacy)\/?$/.test(path)

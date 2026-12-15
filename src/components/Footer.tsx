@@ -1,5 +1,5 @@
 import { VaultIcon } from "../vendor/ui-icons";
-import { LANGS, PATHS, ROUTES, type Content, type Lang, type Page } from "../content";
+import { LANGS, LANG_INFO, PATHS, isLegalLang, legalHref, routeOf, type Content, type Lang, type Page } from "../content";
 import { site } from "../config/site";
 
 export function Footer({ t, lang, page, year }: { t: Content; lang: Lang; page: Page; year: number }) {
@@ -59,24 +59,25 @@ export function Footer({ t, lang, page, year }: { t: Content; lang: Lang; page: 
             <h2 className="site-footer__h">{f.legal}</h2>
             <ul className="site-footer__list">
               <li>
-                <a href={ROUTES.terms[lang]} aria-current={page === "terms" ? "page" : undefined}>
+                <a href={legalHref("terms", lang)} hrefLang={isLegalLang(lang) ? undefined : "en"} aria-current={page === "terms" ? "page" : undefined}>
                   {f.terms}
                 </a>
               </li>
               <li>
-                <a href={ROUTES.privacy[lang]} aria-current={page === "privacy" ? "page" : undefined}>
+                <a href={legalHref("privacy", lang)} hrefLang={isLegalLang(lang) ? undefined : "en"} aria-current={page === "privacy" ? "page" : undefined}>
                   {f.privacy}
                 </a>
               </li>
             </ul>
+            {f.legalNote && <p className="site-footer__note">{f.legalNote}</p>}
           </div>
           <div>
             <h2 className="site-footer__h">{t.langSwitch.label}</h2>
             <ul className="site-footer__list">
               {LANGS.map((l) => (
                 <li key={l}>
-                  <a href={ROUTES[page][l]} hrefLang={l} lang={l} aria-current={l === lang ? "page" : undefined}>
-                    {t.langSwitch[l]}
+                  <a href={routeOf(page, l) ?? PATHS[l]} hrefLang={l} lang={l} aria-current={l === lang ? "page" : undefined}>
+                    {LANG_INFO[l].name}
                   </a>
                 </li>
               ))}

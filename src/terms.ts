@@ -5,7 +5,7 @@
  * software enforces; facts not known yet come from src/config/site.ts and print as
  * "[de completat: …]" / "[to be completed: …]". Do not add guarantees here.
  */
-import type { Lang, P } from "./content";
+import type { LegalLang as Lang, P } from "./content";
 import { site } from "./config/site";
 
 /** A paragraph or a bullet list. Text may contain {{terms}} / {{privacy}}, rendered as links. */
