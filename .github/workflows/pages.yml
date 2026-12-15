@@ -9,6 +9,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # While Pages is still set to "Deploy from a branch", GitHub also publishes the raw repository on
+  # every push ("pages-build-deployment"). Publish the built site again right after it, so the
+  # built site is always the one that stays online. Harmless once the source is "GitHub Actions".
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
   schedule:
     - cron: "17 */6 * * *"
 
