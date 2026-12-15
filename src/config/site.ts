@@ -119,7 +119,7 @@ export const site: SiteConfig = {
 
   openSource: {
     serverRepoUrl: "https://github.com/ZeroBunker/backend",
-    desktopRepoUrl: "https://github.com/ZeroBunker/ZeroBunkerApp",
+    desktopRepoUrl: "https://github.com/ZeroBunker/ZeroBunker",
     license: "AGPL-3.0",
   },
 
