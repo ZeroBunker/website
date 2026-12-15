@@ -1,0 +1,50 @@
+# Builds the static site and publishes it with GitHub Pages (custom domain in public/CNAME).
+# Repository setting needed once: Settings → Pages → Source = "GitHub Actions".
+# The API the site reads provider data from: repository variable API_BASE (Settings → Secrets and
+# variables → Actions → Variables); default https://api.zerobunker.eu.
+# Rebuilds on every push to main, on demand, and every 6 hours so the prerendered provider list stays fresh.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.API_BASE || 'https://api.zerobunker.eu' }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
