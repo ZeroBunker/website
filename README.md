@@ -1,6 +1,8 @@
 # ZeroBunker website
 
-Static, prerendered presentation site for ZeroBunker (ro, en, it, fr, es, de; legal pages ro + en): home page with live
+Static, prerendered presentation site for ZeroBunker in 30 languages (ro at `/`, the others at
+`/<code>/`: en, it, fr, es, de, pt, nl, pl, cs, sk, hu, bg, el, sv, da, nb, fi, uk, ru, tr, ar, he,
+hi, id, vi, th, ja, ko, zh; ar and he are right-to-left; legal pages ro + en): home page with live
 prices, terms and privacy pages. Vite + React; `npm run build` writes plain HTML for every page.
 
 - Owner-provided facts (domain, company details, download links, legal facts): `src/config/site.ts`

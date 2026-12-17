@@ -1,16 +1,16 @@
 /*
  * Pages, routes and the language registry. The copy itself lives in src/i18n/<lang>.ts.
  */
-import { LANGS, LEGAL_LANGS, LANG_INFO, content, isLegalLang, type Lang, type LegalLang, type Content, type P } from "./i18n";
+import { LANGS, LEGAL_LANGS, LANG_INFO, contentOf, loadContent, loadAllContent, isLegalLang, type Lang, type LegalLang, type Content, type P } from "./i18n";
 
-export { LANGS, LEGAL_LANGS, LANG_INFO, content, isLegalLang };
+export { LANGS, LEGAL_LANGS, LANG_INFO, contentOf, loadContent, loadAllContent, isLegalLang };
 export type { Lang, LegalLang, Content, P };
 
 export type Page = "home" | "terms" | "privacy";
 export const PAGES: Page[] = ["home", "terms", "privacy"];
 
 /** Home page path per language. Romanian is the default, at the root. */
-export const PATHS: Record<Lang, string> = { ro: "/", en: "/en/", it: "/it/", fr: "/fr/", es: "/es/", de: "/de/" };
+export const PATHS = Object.fromEntries(LANGS.map((l) => [l, l === "ro" ? "/" : `/${l}/`])) as Record<Lang, string>;
 
 /** Legal pages exist in Romanian and English only. */
 export const LEGAL_ROUTES: Record<"terms" | "privacy", Record<LegalLang, string>> = {

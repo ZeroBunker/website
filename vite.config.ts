@@ -11,5 +11,7 @@ export default defineConfig({
     target: "es2020",
     sourcemap: false,
     assetsInlineLimit: 0,
+    // Read by scripts/prerender.mjs to preload each page's language chunk (then deleted).
+    manifest: true,
   },
 });

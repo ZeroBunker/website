@@ -1,5 +1,5 @@
 // Turns the Vite build into finished static pages:
-//   dist/index.html (ro), dist/en/index.html (en), dist/termeni/, dist/en/terms/,
+//   dist/index.html (ro), dist/<lang>/index.html (the other 29 languages), dist/termeni/, dist/en/terms/,
 //   dist/confidentialitate/, dist/en/privacy/, dist/404.html, dist/sitemap.xml, dist/robots.txt.
 // The provider list and platform settings are read from the live API at build time (same
 // VITE_API_BASE as the browser) so the HTML carries real providers and prices. If the list cannot
@@ -14,8 +14,11 @@ const dist = join(root, "dist");
 const ssrDir = join(root, "dist-ssr");
 
 const ssr = await import(pathToFileURL(join(ssrDir, "entry-server.js")).href);
-const { PAGES, pageLangs, routeOf, headTags, absoluteUrl, site, FALLBACK_MARKET, PLATFORM_URL, PROVIDERS_URL, normalizePlatform, normalizeProviders, render } =
+const { LANG_INFO, loadAllContent, PAGES, pageLangs, routeOf, headTags, absoluteUrl, site, FALLBACK_MARKET, PLATFORM_URL, PROVIDERS_URL, normalizePlatform, normalizeProviders, render } =
   ssr;
+
+// Every language is its own chunk: load them all before rendering.
+await loadAllContent();
 
 async function getJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(5000), headers: { Accept: "application/json" } });
@@ -45,6 +48,12 @@ async function buildTimeMarket() {
 const safeJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 
 const template = await readFile(join(dist, "index.html"), "utf8");
+
+// Each language's copy is its own chunk (src/i18n/<lang>.ts): preload the page's one with the HTML.
+const manifestPath = join(dist, ".vite", "manifest.json");
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+await rm(join(dist, ".vite"), { recursive: true, force: true });
+const langChunk = (lang) => manifest[`src/i18n/${lang}.ts`]?.file ?? null;
 const market = await buildTimeMarket();
 const year = new Date().getFullYear();
 
@@ -54,8 +63,11 @@ function renderPage(lang, page) {
   const html = render(lang, page, m, year);
   const boot = `<script id="zb-boot" type="application/json">${safeJson({ lang, page, market: m, year })}</script>`;
   return template
-    .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
-    .replace("<!--app-head-->", headTags(lang, page))
+    .replace(/<html lang="[^"]*"/, `<html lang="${LANG_INFO[lang].tag}" dir="${LANG_INFO[lang].dir}"`)
+    .replace(
+      "<!--app-head-->",
+      headTags(lang, page) + (langChunk(lang) ? `\n    <link rel="modulepreload" crossorigin href="/${langChunk(lang)}" />` : ""),
+    )
     .replace("<!--app-html-->", html)
     .replace("</body>", `  ${boot}\n  </body>`);
 }
@@ -80,7 +92,7 @@ await writeFile(
 const today = new Date().toISOString().slice(0, 10);
 const alternates = (page) =>
   [
-    ...pageLangs(page).map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absoluteUrl(routeOf(page, l))}" />`),
+    ...pageLangs(page).map((l) => `    <xhtml:link rel="alternate" hreflang="${LANG_INFO[l].tag}" href="${absoluteUrl(routeOf(page, l))}" />`),
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${absoluteUrl(routeOf(page, "ro"))}" />`,
   ].join("\n");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

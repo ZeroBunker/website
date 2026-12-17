@@ -106,7 +106,7 @@ main:focus {
 
 .skip {
   position: absolute;
-  left: 16px;
+  inset-inline-start: 16px;
   top: -100px;
   z-index: 100;
   padding: 10px 16px;
@@ -220,6 +220,7 @@ main:focus {
 
 .site-nav {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -228,6 +229,7 @@ main:focus {
 .site-nav__links {
   display: flex;
   gap: 4px;
+  min-width: 0;
 }
 .site-nav__links a {
   display: inline-flex;
@@ -241,12 +243,23 @@ main:focus {
   text-decoration: none;
   white-space: nowrap;
 }
+/* Long labels in some languages: tighter links before the menu collapses at 1280px. */
+@media (min-width: 1281px) and (max-width: 1440px) {
+  .site-nav__links {
+    gap: 0;
+  }
+  .site-nav__links a {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
 .site-nav__links a:hover {
   color: var(--kv-text);
   background: var(--kv-nav-active);
 }
 .site-nav__tools {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
 }
@@ -308,10 +321,10 @@ main:focus {
 
 .menu-btn {
   display: none;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .menu-btn {
     display: inline-flex;
   }
@@ -508,7 +521,7 @@ main:focus {
   color: var(--kv-text-muted);
 }
 .receipt__row dd {
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
   color: var(--kv-text-muted);
   font-size: 14px;
@@ -625,7 +638,8 @@ main:focus {
 }
 .ticks li {
   position: relative;
-  padding: 10px 0 10px 30px;
+  padding-block: 10px;
+  padding-inline: 30px 0;
   border-top: 1px solid var(--kv-line-subtle);
 }
 .ticks li:first-child {
@@ -634,7 +648,7 @@ main:focus {
 .ticks li::before {
   content: "";
   position: absolute;
-  left: 2px;
+  inset-inline-start: 2px;
   top: 17px;
   width: 12px;
   height: 7px;
@@ -644,7 +658,7 @@ main:focus {
 }
 .ticks--locked li::before {
   top: 21px;
-  left: 1px;
+  inset-inline-start: 1px;
   width: 16px;
   height: 2px;
   border: 0;
@@ -731,7 +745,7 @@ main:focus {
 }
 .rate dd {
   white-space: nowrap;
-  text-align: right;
+  text-align: end;
 }
 .rate__value {
   font-family: var(--kv-font-display);
@@ -749,7 +763,7 @@ main:focus {
   gap: 6px;
 }
 .rate--big dd {
-  text-align: left;
+  text-align: start;
 }
 .rate--big .rate__value {
   font-size: 44px;
@@ -765,7 +779,8 @@ main:focus {
 }
 .rules li {
   position: relative;
-  padding: 14px 0 14px 22px;
+  padding-block: 14px;
+  padding-inline: 22px 0;
   border-top: 1px solid var(--kv-line-subtle);
   color: var(--kv-text-muted);
   font-size: 15px;
@@ -777,7 +792,7 @@ main:focus {
 .rules li::before {
   content: "";
   position: absolute;
-  left: 2px;
+  inset-inline-start: 2px;
   top: 24px;
   width: 6px;
   height: 6px;
@@ -822,7 +837,7 @@ main:focus {
 }
 /* Floated legend behaves like a normal block (no notch in the fieldset border). */
 .calc legend {
-  float: left;
+  float: inline-start;
   width: 100%;
   padding: 0;
   font-weight: 600;
@@ -882,14 +897,14 @@ main:focus {
   background: var(--kv-surface-sunken);
   font-family: var(--kv-font-mono);
   font-size: 15px;
-  text-align: right;
+  text-align: end;
 }
 .num__box:has(.num__unit) input {
-  padding-right: 42px;
+  padding-inline-end: 42px;
 }
 .num__unit {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   font-family: var(--kv-font-mono);
   font-size: 13px;
   color: var(--kv-text-muted);
@@ -1106,7 +1121,7 @@ main:focus {
   color: var(--kv-text);
 }
 .dl__state {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 13px;
   white-space: nowrap;
 }
@@ -1127,7 +1142,8 @@ main:focus {
 .faq__item summary {
   position: relative;
   display: block;
-  padding: 22px 48px 22px 0;
+  padding-block: 22px;
+  padding-inline: 0 48px;
   cursor: pointer;
   list-style: none;
 }
@@ -1146,7 +1162,7 @@ main:focus {
 .faq__item summary::after {
   content: "";
   position: absolute;
-  right: 8px;
+  inset-inline-end: 8px;
   top: 50%;
   width: 14px;
   height: 2px;
@@ -1160,7 +1176,8 @@ main:focus {
   transform: rotate(0deg);
 }
 .faq__item p {
-  padding: 0 48px 24px 0;
+  padding-block: 0 24px;
+  padding-inline: 0 48px;
   color: var(--kv-text-muted);
   max-width: 720px;
 }
@@ -1310,10 +1327,10 @@ main:focus {
     flex: 1 1 auto;
   }
   .faq__item summary {
-    padding-right: 36px;
+    padding-inline-end: 36px;
   }
   .faq__item p {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 }
 
@@ -1344,7 +1361,7 @@ main:focus {
   white-space: nowrap;
 }
 .dl-grid--stores .dl__state {
-  margin-left: 0;
+  margin-inline-start: 0;
   line-height: 1.3;
 }
 
@@ -1371,7 +1388,7 @@ main:focus {
   margin-top: 24px;
   padding: 14px 18px;
   border: 1px solid var(--kv-line-strong);
-  border-left: 3px solid var(--kv-info);
+  border-inline-start: 3px solid var(--kv-info);
   border-radius: var(--kv-radius);
   background: var(--kv-surface);
   font-size: 15px;
@@ -1385,7 +1402,7 @@ main:focus {
 }
 .terms__toc ol {
   list-style: decimal;
-  padding-left: 22px;
+  padding-inline-start: 22px;
   columns: 2;
   column-gap: 32px;
   font-size: 15px;
@@ -1412,7 +1429,7 @@ main:focus {
 }
 .terms__section ul {
   list-style: disc;
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 .terms__section li + li {
   margin-top: 6px;
@@ -1589,7 +1606,7 @@ main:focus {
 .ptable th,
 .ptable td {
   padding: 14px 16px;
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   border-top: 1px solid var(--kv-line-subtle);
 }
@@ -1631,7 +1648,7 @@ main:focus {
 }
 .ptable__tier {
   display: inline-block;
-  margin-left: 2px;
+  margin-inline-start: 2px;
   color: var(--kv-text-muted);
   white-space: nowrap;
 }
@@ -1758,10 +1775,11 @@ main:focus {
 }
 .become__steps {
   list-style: decimal;
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 .become__steps li {
-  padding: 6px 0 6px 4px;
+  padding-block: 6px;
+  padding-inline: 4px 0;
 }
 .become__note {
   margin: 16px 0 20px;
@@ -1898,7 +1916,7 @@ main:focus {
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   border-radius: 50%;
   background: var(--kv-line-dashed);
   vertical-align: 1px;
@@ -1971,7 +1989,7 @@ main:focus {
   }
 }
 
-/* ---------- Six languages, live directory ---------- */
+/* ---------- Language menu (30 languages), live directory ---------- */
 
 .langmenu {
   position: relative;
@@ -1999,7 +2017,7 @@ main:focus {
   content: "";
   width: 6px;
   height: 6px;
-  margin-left: 2px;
+  margin-inline-start: 2px;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
@@ -2013,10 +2031,16 @@ main:focus {
 }
 .langmenu__list {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 6px);
   z-index: 60;
-  min-width: 180px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: min(600px, calc(100vw - 40px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--kv-line);
   border-radius: var(--kv-radius-md);
@@ -2033,24 +2057,49 @@ main:focus {
   color: var(--kv-text);
   text-decoration: none;
   font-size: 15px;
+  line-height: 1.25;
 }
 .langmenu__list a:hover {
   background: var(--kv-nav-active);
+}
+.langmenu__list a:focus-visible {
+  outline: 2px solid var(--kv-accent);
+  outline-offset: -2px;
 }
 .langmenu__list a[aria-current="page"] {
   background: var(--kv-nav-active);
   font-weight: 600;
 }
 .langmenu__code {
+  flex: none;
   width: 24px;
   font-family: var(--kv-font-mono);
   font-size: 12px;
   color: var(--kv-text-muted);
+  direction: ltr;
+  text-align: start;
 }
-@media (max-width: 1180px) {
+/* Mobile: the menu opens inside the (scrollable) navigation panel, in the normal flow. */
+@media (max-width: 1280px) {
+  .site-nav {
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .site-nav__tools {
+    flex-wrap: wrap;
+  }
+  .langmenu[open] {
+    order: 1;
+    flex-basis: 100%;
+  }
   .langmenu__list {
-    right: auto;
-    left: 0;
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    box-shadow: none;
   }
 }
 
@@ -2064,7 +2113,7 @@ main:focus {
   display: inline-block;
   width: 7px;
   height: 7px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   border-radius: 50%;
   background: var(--kv-success);
   vertical-align: 1px;
@@ -2136,4 +2185,53 @@ main:focus {
   margin-top: 10px;
   max-width: 260px;
   font-size: 13px;
+}
+
+
+/* ---------- Scripts beyond Latin, right-to-left ---------- */
+
+/*
+ * The bundled fonts (Inter, Space Grotesk, JetBrains Mono) cover Latin; Inter and JetBrains Mono
+ * also cover Greek and Cyrillic, Space Grotesk does not, so display text falls back to Inter.
+ * Everything else uses fonts already on the visitor's system: no font is downloaded for it.
+ * CJK fonts are picked per page language so Han characters get the right regional glyphs.
+ */
+:root {
+  --zb-script-fonts: "Segoe UI", "Geeza Pro", "Noto Sans Arabic", "Arial Hebrew", "Noto Sans Hebrew",
+    "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", "Thonburi", "Leelawadee UI", "Noto Sans Thai";
+  --zb-cjk-fonts: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC";
+  --kv-font-sans: "Inter", var(--zb-script-fonts), var(--zb-cjk-fonts), system-ui, sans-serif;
+  --kv-font-display: "Space Grotesk", "Inter", var(--zb-script-fonts), var(--zb-cjk-fonts), system-ui, sans-serif;
+  --kv-font-mono: "JetBrains Mono", ui-monospace, var(--zb-script-fonts), var(--zb-cjk-fonts), monospace;
+}
+:root:lang(ja) {
+  --zb-cjk-fonts: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP",
+    "Noto Sans JP";
+}
+:root:lang(ko) {
+  --zb-cjk-fonts: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR";
+}
+/* Endonyms in the language menu get their own regional CJK font too. */
+.langmenu__list span:lang(ja) {
+  font-family: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+}
+.langmenu__list span:lang(ko) {
+  font-family: "Inter", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+/* Letter-spacing breaks Arabic joining and hurts Devanagari/Thai/CJK; uppercase is meaningless there. */
+:root:is(:lang(ar), :lang(he), :lang(hi), :lang(th), :lang(ja), :lang(ko), :lang(zh)) body * {
+  letter-spacing: normal !important;
+}
+/* Taller scripts need more line height in headings. */
+:root:is(:lang(ar), :lang(hi), :lang(th)) :is(h1, h2, h3, h4) {
+  line-height: 1.35;
+}
+
+/* Right-to-left: numbers, prices, codes and Latin identifiers keep their own direction. */
+[dir="rtl"] .num input {
+  direction: ltr;
+}
+[dir="rtl"] .icon-flip {
+  transform: scaleX(-1);
 }

@@ -1,7 +1,7 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./styles/site.css";
 import { App } from "./App";
-import { LANGS, content, type Lang, type Page } from "./content";
+import { LANGS, LANG_INFO, loadContent, type Lang, type Page } from "./content";
 import { FALLBACK_MARKET, type Market } from "./lib/market";
 
 interface Boot {
@@ -29,15 +29,21 @@ function readBoot(): Boot {
     : /\/(confidentialitate|privacy)\/?$/.test(path)
       ? "privacy"
       : "home";
-  document.documentElement.lang = lang;
-  const c = content[lang];
-  document.title = page === "terms" ? c.termsPage.title : page === "privacy" ? c.privacyPage.title : c.meta.title;
+  void loadContent(lang).then((c) => {
+    document.title = page === "terms" ? c.termsPage.title : page === "privacy" ? c.privacyPage.title : c.meta.title;
+  });
   return { lang, page, market: FALLBACK_MARKET, year: new Date().getFullYear() };
 }
 
 const root = document.getElementById("root")!;
 const boot = readBoot();
-const app = <App lang={boot.lang} page={boot.page ?? "home"} initialMarket={boot.market} year={boot.year} />;
+// Language and writing direction of the page (already in the prerendered HTML; set again for the dev server).
+document.documentElement.lang = LANG_INFO[boot.lang].tag;
+document.documentElement.dir = LANG_INFO[boot.lang].dir;
 
-if (root.firstElementChild) hydrateRoot(root, app);
-else createRoot(root).render(app);
+// Only this page's language is downloaded; render once its copy is in.
+void loadContent(boot.lang).then(() => {
+  const app = <App lang={boot.lang} page={boot.page ?? "home"} initialMarket={boot.market} year={boot.year} />;
+  if (root.firstElementChild) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+});

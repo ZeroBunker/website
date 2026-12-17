@@ -87,9 +87,10 @@ export function EyeOffIcon({ size = 18, ...p }: P) {
     </svg>
   );
 }
-export function ArrowIcon({ size = 16, ...p }: P) {
+/** Points in the reading direction: mirrored on right-to-left pages (see .icon-flip in site.css). */
+export function ArrowIcon({ size = 16, className, ...p }: P) {
   return (
-    <svg {...base(size, p)}>
+    <svg {...base(size, p)} className={className ? `icon-flip ${className}` : "icon-flip"}>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );

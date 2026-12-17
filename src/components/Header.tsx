@@ -84,11 +84,13 @@ function LangMenu({ lang, page, t }: { lang: Lang; page: Page; t: Content }) {
       <ul className="langmenu__list" aria-label={t.langSwitch.menu}>
         {LANGS.map((l) => (
           <li key={l}>
-            <a href={routeOf(page, l) ?? PATHS[l]} hrefLang={l} lang={l} aria-current={l === lang ? "page" : undefined}>
+            <a href={routeOf(page, l) ?? PATHS[l]} hrefLang={LANG_INFO[l].tag} aria-current={l === lang ? "page" : undefined}>
               <span className="langmenu__code" aria-hidden="true">
                 {l.toUpperCase()}
               </span>
-              {LANG_INFO[l].name}
+              <span lang={LANG_INFO[l].tag} dir={LANG_INFO[l].dir}>
+                {LANG_INFO[l].name}
+              </span>
             </a>
           </li>
         ))}

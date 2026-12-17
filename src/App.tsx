@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { content, isLegalLang, type Lang, type P, type Page } from "./content";
+import { contentOf, isLegalLang, type Lang, type P, type Page } from "./content";
 import { summarize, type Market as MarketData } from "./lib/market";
 import { useLiveMarket } from "./lib/useLiveMarket";
 import { eur } from "./lib/format";
@@ -26,7 +26,7 @@ export function App({ lang, page, initialMarket, year }: AppProps) {
   // Live directory: read on load, then periodically while the tab is visible (home page only).
   const live = useLiveMarket(initialMarket, page === "home");
   const market = live.market;
-  const t = content[lang];
+  const t = contentOf(lang);
 
   const p: P = useMemo(() => {
     const s = market.providers ? summarize(market.providers) : null;
